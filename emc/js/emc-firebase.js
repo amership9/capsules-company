@@ -12,7 +12,7 @@
   // ─── إعدادات التشغيل ───
   // غيّر هاتين القيمتين لـ 'firestore' و 'firebase' عند الإنتاج
   const STORAGE_MODE = 'firestore';   // 'local' | 'firestore'
-  const AUTH_MODE    = 'local';   // 'local' | 'firebase'
+  const AUTH_MODE    = 'firebase';   // الإنتاج: Firebase Auth فقط. LocalAuth اتشال لأسباب أمنية
 
   // ─── Firebase Config ───
   const firebaseConfig = {
@@ -194,47 +194,24 @@
   // AUTH ADAPTERS
   // ═══════════════════════════════════════════════════════
 
-  // ─── Local Auth (للتطوير والديمو) ───
-  const LocalAuth = {
-    SESSION_KEY: 'emc_v1_session',
-
-    async signIn(email, password) {
-      const validUsers = {
-        'abdullah@emc.academy': { name: 'عبدالله عامر', role: 'super_admin', initials: 'ع.ع' },
-        'admin@emc.academy':    { name: 'مساعد الأكاديمية', role: 'admin', initials: 'م.أ' }
-      };
-      const user = validUsers[email.toLowerCase()];
-      if (user && password === 'demo2026') {
-        const session = { email, ...user, signedInAt: new Date().toISOString() };
-        localStorage.setItem(this.SESSION_KEY, JSON.stringify(session));
-        return session;
-      }
-      throw new Error('بيانات الدخول غير صحيحة');
+  // ─── Local Auth: اتشال لأسباب أمنية (ديسمبر 2026) ───
+  // كانت بتسمح بالدخول بكلمة سر ثابتة مكتوبة في الكود، والتحقق كان في المتصفح.
+  // دلوقتي لو Firebase مش جاهز، الدخول بيترفض (fail closed) بدل ما يرجع للديمو.
+  const DisabledAuth = {
+    async signIn() {
+      throw new Error('تعذّر الاتصال بخدمة تسجيل الدخول. حدّث الصفحة أو تواصل مع الدعم.');
     },
-
     async signOut() {
-      localStorage.removeItem(this.SESSION_KEY);
       window.location.href = './login.html';
     },
-
-    getSession() {
-      try {
-        return JSON.parse(localStorage.getItem(this.SESSION_KEY) || 'null');
-      } catch (e) { return null; }
-    },
-
-    // مهم: ترجع Promise للتوافق مع FirebaseAuth.protect()
+    getSession() { return null; },
     async protect() {
-      const session = this.getSession();
-      if (!session) {
-        window.location.href = './login.html';
-        return null;
-      }
-      return session;
+      window.location.href = './login.html';
+      return null;
     }
   };
 
-  // ─── Firebase Auth (جاهز للتفعيل) ───
+  // ─── Firebase Auth ───
   const FirebaseAuth = {
     _adminProfile: null,
 
@@ -318,16 +295,13 @@
     console.log('📦 EMC: Using LocalStorage (development mode)');
   }
 
-  // Auth selection
+  // Auth selection — Firebase فقط، ومن غير رجوع لأي وضع ديمو
   if (AUTH_MODE === 'firebase' && firebaseReady) {
     window.EMC.auth = FirebaseAuth;
     console.log('🔐 EMC: Using Firebase Auth');
   } else {
-    if (AUTH_MODE === 'firebase' && !firebaseReady) {
-      console.warn('⚠️ EMC: AUTH_MODE=firebase but Firebase SDK not loaded. Falling back to LocalAuth.');
-    }
-    window.EMC.auth = LocalAuth;
-    console.log('🔓 EMC: Using Local Auth (demo mode)');
+    console.error('⛔ EMC: Firebase Auth غير متاح. الدخول مقفول.');
+    window.EMC.auth = DisabledAuth;
   }
 
   // ═══════════════════════════════════════════════════════
