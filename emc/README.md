@@ -4,7 +4,7 @@
 
 ## 🌐 Firestore Mode
 
-النظام شغّال على **Firestore فعلياً**. الـ **LocalAuth** للديمو (`abdullah@emc.academy` / `demo2026`). التحويل لـ FirebaseAuth = تغيير `AUTH_MODE = 'firebase'` (راجع `MIGRATION.md`).
+النظام شغّال على **Firestore فعلياً**، والدخول بـ **Firebase Auth** بس (اتشال LocalAuth والدخول بكلمة السر الثابتة في ديسمبر 2026). خطوات إنشاء حساب أدمن في `MIGRATION.md` الخطوة 6.
 
 ## 📁 البنية
 
@@ -79,9 +79,9 @@
 - الـ Landing pages تستقبل leads حقيقيين
 - الـ touchpoints بتتسجّل في الوقت الفعلي
 
-الـ **LocalAuth** ما زال مفعّل (`abdullah@emc.academy` / `demo2026`) لأن مفيش Firebase Auth حقيقي بعد. التحويل لـ FirebaseAuth = تغيير `AUTH_MODE = 'firebase'` في `emc-firebase.js` (راجع `MIGRATION.md`).
+الدخول بـ **Firebase Auth** بس. أي حساب أدمن لازم يكون ليه document في `emc_admins` بنفس الـ UID وفيه `isActive: true`. لو Firebase مش محمّل، الدخول بيتقفل ومابيرجعش لوضع ديمو.
 
-> ⚠️ قواعد `firestore.rules` الحالية **مفتوحة مؤقتاً** لأن LocalAuth ما بيدّيش Firebase Auth UID. التأمين الكامل عند تفعيل FirebaseAuth.
+> 🔐 قواعد `emc/lp/tools/firestore-rules.txt` مؤمّنة: مجمعات `emc_*` للأدمن بس، و`emc_leads` إضافة فقط للأدوات العامة. لازم تتنشر يدوياً من Firebase Console.
 
 ## 📁 البنية
 
@@ -141,7 +141,7 @@
 
 افتح `emc/index.html` → اضغط "دخول النظام"
 - 📧 `abdullah@emc.academy`
-- 🔑 `demo2026`
+الدخول بـ **Firebase Auth** بس. أي حساب أدمن لازم يكون ليه document في `emc_admins` بنفس الـ UID وفيه `isActive: true`. لو Firebase مش محمّل، الدخول بيتقفل ومابيرجعش لوضع ديمو.
 
 أول مرة، النظام بيعبّى 6 contacts + 5 segments + 13 touchpoint + 2 leads من landing pages.
 
@@ -174,7 +174,7 @@
 
 **بيانات الدخول للديمو:**
 - 📧 `abdullah@emc.academy`
-- 🔑 `demo2026`
+الدخول بـ **Firebase Auth** بس. أي حساب أدمن لازم يكون ليه document في `emc_admins` بنفس الـ UID وفيه `isActive: true`. لو Firebase مش محمّل، الدخول بيتقفل ومابيرجعش لوضع ديمو.
 
 أول مرة بتسجل، النظام بيعبّى 6 جهات اتصال نموذجية موزعة على مراحل مختلفة عشان تشوف الواجهة بكامل بياناتها.
 
